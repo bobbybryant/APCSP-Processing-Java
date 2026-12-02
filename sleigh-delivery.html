@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#173d32">
+  <title>Sleigh Delivery · Classroom Arcade</title>
+  <style>:root{color-scheme:light;--pine:#173d32;--paper:#fffaf0;--ink:#20382f;--red:#a43d36;--gold:#ecd095;--rule:#d7cbb5;--serif:"DM Serif Text","Iowan Old Style",Georgia,serif;--sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background-color:#173d32;background-image:radial-gradient(rgba(238,225,187,.08) .65px,transparent .85px);background-size:6px 6px;color:var(--paper);font:1rem/1.5 var(--sans)}
+button,select{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #d88640;outline-offset:3px}
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:1.45rem;height:1.45rem;border:1px solid currentColor;border-bottom-width:2px;border-radius:4px;padding:0 .27rem;font:700 .78rem/1 var(--mono)}
+.symbols{position:absolute;width:0;height:0;overflow:hidden}
+.icon{width:1.22rem;height:1.22rem;flex:none}
+.ribbon{height:5px;background:repeating-linear-gradient(132deg,#e7d7ae 0 13px,#9b4138 13px 23px,#e7d7ae 23px 30px,#285547 30px 44px)}
+.shell{width:min(1152px,calc(100% - 7vw));margin:0 auto;padding:0 0 28px}
+.masthead{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:clamp(15px,2.2vw,29px) 0 clamp(16px,2.2vw,27px)}
+.identity{display:flex;align-items:center;gap:clamp(12px,1.65vw,22px)}
+.postmark{width:clamp(49px,5.2vw,67px);aspect-ratio:1;display:grid;place-items:center;background:#95423c;border:1px solid #e0bd8d;outline:1px dashed #e1ba90;outline-offset:-6px;transform:rotate(-4deg);border-radius:7px}
+.postmark svg{width:64%;height:64%;color:#f5dfb6}
+.course,.guide-label,.step-id,.hud-label,.expected h3{letter-spacing:.12em;text-transform:uppercase;font-weight:750}
+.course{margin:0 0 .22rem;color:#e5ca96;font-size:.77rem}
+h1{margin:0;font:700 clamp(2.3rem,4.8vw,4rem)/.99 var(--serif);letter-spacing:-.05em}
+.main-game,.restart,.context-actions button,.next-prev button{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;font-weight:700;border-radius:6px}
+.main-game{padding:.62rem .84rem;background:#f8edd5;border:1px solid #e8d6b1;color:#234b3a;font-size:.94rem;box-shadow:0 3px #0f3026}
+.main-game:hover{background:#fff8e9}
+.main-game kbd{margin-left:.15rem;color:#5a6b55}
+.play-layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(265px,.92fr);align-items:start;gap:clamp(15px,2vw,28px)}
+.console{overflow:hidden;border:1px solid #778776;border-radius:12px;background:#103025;box-shadow:0 6px 22px #071e1a33}
+.console-bar{display:flex;justify-content:space-between;align-items:center;gap:.5rem;min-height:44px;padding:.35rem .95rem;color:#f7f0da;background:#244b40}
+.board-name{display:flex;align-items:center;gap:.62rem;font-size:.9rem;font-weight:650}
+.board-name i{height:.55rem;width:.55rem;transform:rotate(45deg);background:#ecc98a;box-shadow:0 0 0 2px #244b40,0 0 0 3px #acb69e}
+.restart{background:transparent;border:1px solid #7b9384;color:#f6edda;padding:.27rem .60rem;font-size:.83rem}
+.restart .icon{width:1rem;height:1rem}
+.restart:hover{background:#355b4f}
+.board-frame{position:relative;background:#f2f2e7;border-block:1px solid #778776}
+canvas{display:block;width:100%;aspect-ratio:4/3;height:auto;touch-action:manipulation}
+canvas:focus-visible{outline-offset:-4px}
+.board-prompt{position:absolute;top:50%;left:50%;max-width:86%;transform:translate(-50%,-50%);padding:.7rem 1.1rem;background:var(--paper);border:1px solid #b5bdab;border-radius:5px;color:var(--pine);font-weight:650;text-align:center;pointer-events:none}
+.hud{min-height:53px;display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.58rem 1rem;color:#f8f1df;background:#244b40;flex-wrap:wrap}
+.hud-instruction{margin:0;font-size:.89rem}
+.hud-instruction strong{font-weight:750}
+.hud-group{display:flex;flex-wrap:wrap;gap:.48rem 1.4rem;align-items:center}
+.hud-item{display:grid;gap:1px}
+.hud-label{color:#e8cb91;letter-spacing:.08em;font-size:.66rem}
+.hud-value{font:700 1.05rem/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.powers{padding:.35rem 1rem;background:#163b31;border-top:1px solid #527165;font-size:.84rem;line-height:1.5;color:#f8eac9}
+.guide{background:var(--paper);color:var(--ink);border:1px solid #d6cdb9;border-radius:12px;box-shadow:0 6px 22px #071e1a33;overflow:hidden}
+.guide-main,.guide-nav{padding:clamp(17px,2vw,29px)}
+.guide-main{border-top:5px solid #b44e43}
+.guide-label{display:flex;align-items:center;gap:.52rem;margin-bottom:clamp(1.15rem,2.2vw,1.75rem);font-size:.73rem;letter-spacing:.105em;color:#47664e}
+.guide-label .icon{width:1.1rem;height:1.1rem}
+.step-id{display:flex;align-items:center;gap:.8rem;color:var(--red);font:.77rem/1.2 var(--mono);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.tiny-rule{flex:1;height:1px;background:#d6c7ac}
+.guide h2{margin:.46rem 0 .75rem;font:700 clamp(1.75rem,3vw,2.55rem)/1.04 var(--serif);letter-spacing:-.036em;text-wrap:balance}
+.test-detail,.expected p,.live-note{margin:0;line-height:1.47}
+.expected{padding:.72rem .9rem .78rem;margin-top:1rem;border-left:3px solid #b45347;background:#f2ead9}
+.expected h3{margin:0 0 .25rem;font:.71rem/1.15 var(--mono);font-weight:750;color:#843f35;letter-spacing:.1em}
+.expected p{font-size:.94rem}
+.live-note{font-size:.92rem;margin-top:.85rem;font-weight:650;color:#214c38}
+.context-actions{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:1rem}
+.context-actions button{background:#e9eedf;color:var(--pine);border:1px solid #abbaa4;padding:.44rem .7rem;font-size:.9rem}
+.context-actions button:hover{background:#dce6d1}
+.context-actions kbd{font-size:.7rem;height:1.25rem}
+.guide-nav{background:#f7f1e3;border-top:1px dashed #c7b99c;padding-top:1rem;padding-bottom:1.15rem}
+.guide-nav label{display:block;font-weight:750;font-size:.9rem;margin-bottom:.3rem}
+.select-shell{position:relative}
+.select-shell:after{content:"";pointer-events:none;position:absolute;right:15px;top:41%;width:6px;height:6px;transform:rotate(45deg);border:solid #3c5946;border-width:0 2px 2px 0}
+select{appearance:none;width:100%;color:#243e33;background:#fffaf2;border:1px solid #bcb39e;border-radius:5px;padding:.54rem 1.7rem .54rem .63rem;font-size:.94rem;line-height:1.4;text-overflow:ellipsis}
+.next-prev{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-top:.55rem}
+.next-prev button{border:1px solid #aab29f;background:#fffaf0;color:#284837;padding:.45rem .25rem;font-size:.91rem}
+.next-prev #next{background:#28533e;color:var(--paper);border-color:#28533e;box-shadow:0 2px #163b2a}
+.next-prev button:hover:not(:disabled){filter:brightness(.93)}
+.next-prev button:disabled,.next-prev #next:disabled{opacity:.46;cursor:default;box-shadow:none}
+.shortcuts{display:flex;align-items:center;gap:clamp(15px,2.1vw,29px);margin:clamp(16px,2vw,27px) 0 0;padding:.82rem 1rem;border:1px solid #78907d;border-radius:8px;background:#1c4337}
+.shortcuts h2{display:flex;align-items:center;gap:.53rem;margin:0;white-space:nowrap;font-size:.94rem}
+.shortcuts h2 svg{color:#e8ca91}
+#step-keys{display:flex;flex:1;gap:.42rem;flex-wrap:wrap}
+#step-keys button{flex:1 0 25px;min-width:26px;height:31px;border:1px solid #849984;border-bottom-width:3px;border-radius:5px;color:#f5edda;background:#2c5042;font:.95rem var(--mono);font-weight:750}
+#step-keys button:hover{background:#42634e}
+#step-keys button[aria-current="step"]{background:#f0cd89;color:#35442d;border-color:#eecc8e;border-bottom-color:#b18b4f}
+.touch-pad{display:none}
+.sr-only{position:absolute;height:1px;width:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}
+.noscript{text-align:center}
+@media(min-width:1120px) and (max-height:850px){.shell{width:min(1030px,calc(100% - 6vw))}.masthead{padding:14px 0 17px}.masthead h1{font-size:3.1rem}.postmark{width:51px}.guide-main{padding:19px 22px}.guide-nav{padding:13px 22px 16px}.shortcuts{margin-top:16px}}
+@media(max-width:850px){.shell{width:calc(100% - 28px)}.play-layout{grid-template-columns:minmax(0,1.55fr) minmax(233px,.9fr);gap:12px}.guide-main,.guide-nav{padding:15px}.guide-label{margin-bottom:1rem}.hud{gap:.5rem}.hud-group{gap:.4rem 1rem}.shortcuts{flex-wrap:wrap;gap:.6rem 1rem}}
+@media(max-width:650px){.shell{width:calc(100% - 20px)}.masthead{padding:13px 1px 15px;gap:.3rem}.identity{gap:8px}.course{font-size:.57rem;letter-spacing:.078em}.postmark{width:38px;outline-offset:-4px}.masthead h1{font-size:clamp(1.68rem,6.1vw,2.3rem)}.main-game{font-size:.75rem;padding:.42rem .47rem;gap:.28rem}.main-game kbd{display:none}.main-game .icon{width:1rem;height:1rem}.play-layout{display:flex;flex-direction:column;gap:12px}.console,.guide{width:100%}.console-bar{min-height:36px;padding:.25rem .6rem}.hud{min-height:43px;padding:.5rem .65rem}.hud-value{font-size:.93rem}.hud-instruction{font-size:.82rem}.guide-main{padding:16px 18px}.guide-nav{padding:12px 18px}.guide-label{margin-bottom:.75rem}.guide h2{font-size:1.95rem}.guide-nav label{font-size:.85rem}.shortcuts{padding:.65rem .75rem}.shortcuts h2{font-size:.86rem}#step-keys{min-width:100%;gap:.32rem}#step-keys button{min-width:27px}.guide-nav .next-prev{margin-top:.5rem}}
+@media(pointer:coarse),(max-width:650px){.play-layout{display:contents}.shell{display:flex;flex-direction:column}.masthead{order:0}.console{order:1}.touch-pad{display:grid;order:2;grid-template:repeat(2,37px)/repeat(3,51px);gap:3px;align-self:center;margin:9px 0 12px}.touch-pad button{background:#f4e5c4;color:#183c30;border:1px solid #9aad91;border-bottom:3px solid #b6a275;border-radius:6px;font-size:1.17rem;font-weight:700;padding:0}.touch-pad button:active{background:#edd09a}.pad-up{grid-column:2}.pad-left{grid-area:2/1}.pad-down{grid-area:2/2}.pad-right{grid-area:2/3}.guide{order:3}.shortcuts{order:4}.guide-main,.guide-nav{padding:15px 18px}.guide h2{font-size:2rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxNzNlMzYiLz48cGF0aCBkPSJNMTAgMjhoNDR2MTFIMTB6TTE0IDQxaDM2djE2SDE0eiIgZmlsbD0iI2NmNTI0OSIvPjxwYXRoIGQ9Ik0yOSAyN2g3djMwaC03ek0xOCAyNGMtMTAtMTQgNS0xOSAxNCAyIDYtMjIgMjMtMTUgMTMtNC00IDQtMTAgNi0xMyA2LTYtMS05LTEtMTQtNHoiIGZpbGw9IiNmZmQzODciLz48L3N2Zz4K">
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="flake" viewBox="0 0 36 36"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+      <path id="stem" d="M18 3v30m0-25-4-3m4 7 5-4m-5 20 4 3m-4-7-5 4"/>
+      <use href="#stem" transform="rotate(60 18 18)"/><use href="#stem" transform="rotate(120 18 18)"/>
+    </g></symbol>
+    <symbol id="gift-icon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 12h16v9H4zM3 8h18v4H3zM12 8v13"/><path d="M12 8C10 1 5 2 6 5c.4 1.7 3 3 6 3Zm0 0c2-7 7-6 6-3-.4 1.7-3 3-6 3Z"/></g></symbol>
+    <symbol id="replay-icon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9a8 8 0 1 1-.2 6"/><path d="M4 4.5V10h5.5"/></g></symbol>
+    <symbol id="book-icon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 5c3-1 6-1 9 1.5C15 4 18 4 21 5v14c-3-1-6-1-9 1.5C9 18 6 18 3 19Z"/><path d="M12 6.5v14"/></g></symbol>
+    <symbol id="keys-icon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1m4 0h.1m4 0h.1m4 0h.1M6 12h.1m4 0h.1m4 0h.1m4 0h.1M8 15h8"/></g></symbol>
+  </svg>
+  <div class="ribbon" aria-hidden="true"></div>
+  <main class="shell">
+    <header class="masthead">
+      <div class="identity"><div class="postmark" aria-hidden="true"><svg viewBox="0 0 36 36"><use href="#flake"/></svg></div>
+        <div><p class="course">AP Computer Science Principles</p><h1>Sleigh Delivery</h1></div></div>
+      <button type="button" id="main-game" class="main-game"><svg class="icon" aria-hidden="true"><use href="#gift-icon"/></svg><span>Play Christmas game</span><kbd>W</kbd></button>
+    </header>
+    <div class="play-layout">
+      <section class="console" aria-label="Game">
+        <div class="console-bar"><div class="board-name"><i aria-hidden="true"></i><span id="board-name">Practice board</span></div>
+          <button type="button" id="restart" class="restart"><svg class="icon" aria-hidden="true"><use href="#replay-icon"/></svg>Restart step</button></div>
+        <div class="board-frame">
+          <canvas id="board" aria-label="Sleigh Delivery playfield" aria-describedby="test-detail" tabindex="0" width="720" height="540">Use the stage guide and arrow keys to play.</canvas>
+          <div class="board-prompt" id="board-prompt" role="status">Opening the board…</div>
+        </div>
+        <div class="hud" id="hud" aria-label="Game status"></div>
+        <div class="powers" id="powers" hidden></div>
+      </section>
+      <aside class="guide" aria-label="Stage instructions">
+        <div class="guide-main">
+          <div class="guide-label"><svg class="icon" aria-hidden="true"><use href="#book-icon"/></svg>Build walkthrough</div>
+          <div class="step-id"><span id="step-counter">Step 01 of 13</span><span class="tiny-rule"></span></div>
+          <h2 id="step-title">Starting square</h2>
+          <p id="test-detail" class="test-detail">Find the red square near the bottom of the board.</p>
+          <div class="expected"><h3>Look for</h3><p id="test-expect">The square stays at the depot until movement is added in step 2.</p></div>
+          <p id="live-note" class="live-note" aria-live="polite" hidden></p>
+          <div id="context-actions" class="context-actions" hidden>
+            <button type="button" id="demo" hidden>Watch demo <kbd>Space</kbd></button>
+            <button type="button" id="continue" hidden>Next level <kbd>Enter</kbd></button>
+          </div>
+        </div>
+        <div class="guide-nav">
+          <label for="step-select">Jump to a step</label>
+          <div class="select-shell"><select id="step-select"></select></div>
+          <div class="next-prev"><button type="button" id="prev">Previous</button><button type="button" id="next">Next step</button></div>
+        </div>
+      </aside>
+    </div>
+    <section class="shortcuts" aria-label="Step shortcuts">
+      <h2><svg class="icon" aria-hidden="true"><use href="#keys-icon"/></svg>Step shortcuts</h2>
+      <div id="step-keys"></div>
+    </section>
+    <div id="touch-pad" class="touch-pad" role="group" aria-label="Movement controls">
+      <button type="button" class="pad-up" data-input="up" aria-label="Hop up">↑</button>
+      <button type="button" class="pad-left" data-input="left" aria-label="Hop left">←</button>
+      <button type="button" class="pad-down" data-input="down" aria-label="Hop down">↓</button>
+      <button type="button" class="pad-right" data-input="right" aria-label="Hop right">→</button>
+    </div>
+    <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
+  </main>
+  <noscript><p class="noscript">Enable JavaScript to play Sleigh Delivery.</p></noscript>
+  <script src="./game.js"></script>
+</body>
+</html>
