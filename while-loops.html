@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive AP CSP lesson comparing while and for loops in Processing Java. Trace four loop components, play a candy crane, and explore scope and infinite loops.">
+<title>While Loops — Processing Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,600&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    --paper:#f6f1e4; --paper-2:#efe8d6; --card:#fffef9;
+    --ink:#1d2b30; --ink-soft:#3e5158;
+    --grid:#d2dde0; --grid-bold:#bfd0d4;
+    --line:#ddd3bd; --line-strong:#c7b78f;
+    --red:#e8502b; --red-deep:#c33e1d;
+    --blue:#2f6bff; --green:#169d6b; --green-deep:#0f7d52;
+    --teal:#1f857a; --amber:#e0991a; --gold:#e5a93a; --magenta:#a4318f;
+    --highlight:#ffe08a;
+    --code-bg:#fcfbf3; --code-edge:#e9b3ab; --code-text:#26323d;
+    --t-com:#7d9b6e; --t-type:#e8502b; --t-kw:#a4318f; --t-builtin:#2f6bff;
+    --t-fn:#c6841a; --t-num:#169d6b; --t-str:#169d6b; --t-var:#26323d;
+    --shadow:3px 4px 0 rgba(38,50,61,.07);
+    --shadow-hard:5px 5px 0 var(--ink);
+    --display:'Fraunces',Georgia,serif;
+    --body:'DM Sans',system-ui,-apple-system,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+    --hand:'Caveat',cursive;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:var(--body); color:var(--ink); line-height:1.62; font-size:16px;
+    background-color:var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px),
+      linear-gradient(var(--grid-bold) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid-bold) 1px,transparent 1px);
+    background-size:25px 25px,25px 25px,125px 125px,125px 125px;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--red);color:var(--paper);}
+
+  /* ---------- FIXED LEFT TOC ---------- */
+  nav.toc{
+    position:fixed;left:0;top:0;width:248px;height:100vh;
+    background:rgba(246,241,228,.97);
+    border-right:2px solid var(--line-strong);
+    padding:28px 20px;overflow-y:auto;z-index:20;
+  }
+  .toc-brand{font-family:var(--display);font-weight:900;font-size:21px;line-height:1.05;color:var(--ink);}
+  .toc-brand .dot{color:var(--red);}
+  .toc-sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);font-weight:600;margin:4px 0 22px;}
+  nav.toc a{
+    display:block;text-decoration:none;color:var(--ink-soft);
+    font-size:13.5px;font-weight:500;padding:7px 11px;margin:2px 0;
+    border-radius:5px;border-left:3px solid transparent;transition:.13s;
+  }
+  .tnum{font-family:var(--mono);font-size:10.5px;color:#b9b49c;margin-right:8px;font-weight:600;}
+  nav.toc a:hover{background:#ede8da;color:var(--ink);}
+  nav.toc a.active{
+    background:var(--card);color:var(--ink);
+    border-left-color:var(--red);font-weight:700;
+    box-shadow:1px 1px 0 rgba(29,43,48,.08);
+  }
+  nav.toc a.active .tnum{color:var(--red);}
+  .toc-div{height:1px;background:var(--line);margin:16px 4px;}
+  .toc-foot{margin-top:18px;font-family:var(--hand);font-size:19px;line-height:1.2;color:var(--ink-soft);transform:rotate(-2deg);display:block;}
+
+  /* ---------- CONTENT SHELL ---------- */
+  .content{margin-left:248px;}
+  .wrap{max-width:880px;margin:0 auto;padding:0 44px;}
+
+  /* ---------- HERO ---------- */
+  header.hero{position:relative;padding:64px 0 26px;overflow:hidden;}
+  .axis-deco{position:absolute;top:44px;right:34px;width:150px;opacity:.5;}
+  .tag{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);font-weight:600;}
+  h1.title{font-family:var(--display);font-weight:900;font-size:clamp(2.2rem,4.4vw,3.1rem);line-height:1.04;margin:14px 0 0;letter-spacing:-.01em;}
+  h1.title .em{color:var(--red);font-style:italic;}
+  .lede{font-size:18px;color:var(--ink-soft);max-width:640px;margin:16px 0 0;}
+  .hero-meta{margin-top:18px;display:flex;gap:9px;flex-wrap:wrap;}
+  .chip{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.05em;padding:5px 11px;border:1.5px solid var(--line-strong);border-radius:20px;background:var(--card);color:var(--ink-soft);}
+
+  /* ---------- SECTIONS ---------- */
+  main{padding-bottom:60px;}
+  section{margin:56px 0;scroll-margin-top:24px;}
+  .section-tag{
+    display:inline-block;font-family:var(--mono);font-size:12px;font-weight:700;
+    letter-spacing:.12em;color:#fff;background:var(--ink);
+    padding:5px 12px;border-radius:3px 12px 3px 12px;margin-bottom:13px;
+  }
+  h2{font-family:var(--display);font-weight:600;font-size:34px;line-height:1.14;margin:4px 0 10px;letter-spacing:-.01em;}
+  h3{font-family:var(--display);font-weight:600;font-size:22px;margin:26px 0 6px;}
+  p{margin:11px 0;}
+  .lead{font-size:18px;}
+  ul.clean,ol.clean{margin:12px 0 12px 4px;padding-left:22px;}
+  ul.clean li,ol.clean li{margin:6px 0;}
+  .hl{background:linear-gradient(transparent 56%,var(--highlight) 56%);padding:0 2px;font-weight:600;}
+  code.inline{font-family:var(--mono);font-size:.88em;background:#f0eedd;border:1px solid var(--line-strong);border-radius:4px;padding:1px 6px;color:var(--ink);font-feature-settings:"calt" 0,"liga" 0;}
+  .margin-note{font-family:var(--hand);font-size:23px;color:var(--red);transform:rotate(-3deg);display:inline-block;line-height:1.1;}
+
+  /* ---------- CARDS + CALLOUTS ---------- */
+  .card{background:var(--card);border:1.5px solid var(--line-strong);border-radius:10px;padding:22px 24px;box-shadow:var(--shadow);margin:18px 0;}
+  .callout{border-left:6px solid var(--red);background:#fff6f4;padding:15px 19px;border-radius:0 8px 8px 0;margin:18px 0;}
+  .callout .lbl{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red);display:block;margin-bottom:5px;}
+  .callout b{color:var(--red);}
+  .callout.blue{border-left-color:var(--blue);background:#f1f7fc;} .callout.blue .lbl,.callout.blue b{color:var(--blue);}
+  .callout.green{border-left-color:var(--green);background:#f1faf3;} .callout.green .lbl,.callout.green b{color:var(--green-deep);}
+  .callout.amber{border-left-color:var(--amber);background:#fdf6e6;} .callout.amber .lbl,.callout.amber b{color:#b9810f;}
+
+  /* ---------- CODE BLOCKS (light, with tokenizer) ---------- */
+  figure.code{margin:16px 0;}
+  figure.code figcaption{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--teal);background:var(--paper-2);border:1.5px solid var(--line-strong);border-bottom:none;
+    border-radius:8px 8px 0 0;padding:6px 13px;display:inline-block;font-weight:600;
+  }
+  figure.code pre{
+    margin:0;background:var(--code-bg);border:1.5px solid var(--line-strong);
+    border-left:5px solid var(--code-edge);border-radius:0 8px 8px 8px;
+    padding:15px 17px;overflow-x:auto;
+  }
+  figure.code code{font-family:var(--mono);font-size:13.5px;line-height:1.72;white-space:pre;display:block;color:var(--code-text);font-feature-settings:"calt" 0,"liga" 0;letter-spacing:.03em;}
+  .t-com{color:var(--t-com);font-style:italic;} .t-type{color:var(--t-type);font-weight:700;}
+  .t-kw{color:var(--t-kw);font-weight:700;} .t-builtin{color:var(--t-builtin);font-weight:600;}
+  .t-fn{color:var(--t-fn);font-weight:700;} .t-num{color:var(--t-num);} .t-str{color:var(--t-str);} .t-var{color:var(--t-var);}
+
+  /* ---------- INTERACTIVE DEMOS ---------- */
+  .demo{border:1.5px solid var(--ink);border-radius:12px;background:var(--card);box-shadow:var(--shadow-hard);margin:22px 0;overflow:hidden;}
+  .demo-bar{display:flex;align-items:center;gap:7px;padding:9px 14px;background:var(--ink);}
+  .demo-bar .dot{width:11px;height:11px;border-radius:50%;display:inline-block;}
+  .demo-bar .dot.r{background:#e8502b;} .demo-bar .dot.y{background:#e5a93a;} .demo-bar .dot.g{background:#46c2a5;}
+  .demo-bar .demo-title{font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;margin-left:9px;color:#ccd6cf;}
+  .demo-stage{padding:18px;display:flex;gap:18px;justify-content:center;align-items:flex-start;flex-wrap:wrap;background:var(--paper-2);}
+  .stage-col{display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .stage-cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;}
+  .demo canvas{background:#fffdf7;border:1.5px solid var(--line-strong);border-radius:7px;display:block;cursor:crosshair;}
+  .demo-readout{font-family:var(--mono);font-size:13px;padding:11px 16px;border-top:1.5px dashed var(--line-strong);background:#fbf8ef;color:var(--ink-soft);min-height:42px;display:flex;align-items:center;}
+  .demo-controls{display:flex;gap:11px;padding:13px 16px;border-top:1.5px solid var(--line-strong);flex-wrap:wrap;align-items:center;}
+  .btn{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:var(--card);color:var(--ink);border:1.5px solid var(--ink);border-radius:6px;padding:9px 15px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:transform .08s,box-shadow .08s,background .12s;}
+  .btn:hover{background:var(--paper-2);}
+  .btn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink);}
+  .btn.on{background:var(--green);color:#fff;border-color:var(--green-deep);box-shadow:2px 2px 0 var(--green-deep);}
+  .hint{font-family:var(--body);font-size:13px;color:var(--ink-soft);font-style:italic;}
+
+  /* ---------- TRUTH TABLE + LOGIC GRID ---------- */
+  .optable{border:1.5px solid var(--line-strong);border-radius:9px;overflow:hidden;margin:14px auto 4px;background:var(--card);font-family:var(--mono);font-size:13px;max-width:340px;width:100%;}
+  .oprow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:9px 15px;border-top:1.5px solid var(--line);}
+  .oprow:first-child{border-top:none;}
+  .opval{font-weight:700;padding:3px 12px;border-radius:20px;font-size:11px;letter-spacing:.04em;min-width:58px;text-align:center;}
+  .opval.t{background:#d8f3e5;color:var(--green-deep);}
+  .opval.f{background:#ece4d3;color:#9b8f74;}
+  .logic-grid{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:stretch;margin:20px 0;}
+  .logic-grid .demo{flex:1 1 260px;margin:0;min-width:258px;display:flex;flex-direction:column;}
+  .logic-grid .demo .demo-stage{flex:1;}
+
+  /* ---------- FOOTER ---------- */
+  footer{border-top:3px solid var(--ink);padding:24px 0 56px;text-align:center;font-family:var(--mono);font-size:.8rem;color:var(--ink-soft);}
+  footer .hand{font-family:var(--hand);font-size:20px;color:var(--red);display:block;margin-bottom:6px;transform:rotate(-1.5deg);}
+
+  /* ---------- REVEAL ---------- */
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1);}
+  .reveal.in{opacity:1;transform:none;}
+
+:root{--t-com:#526c44;--t-num:#14754f;--t-str:#14754f;--t-fn:#8e5d0e;--red:#c34025;--blue:#2459ce;}
+a{color:var(--blue);text-underline-offset:3px;}button,input,select{font:inherit;}button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:4px;}input,select{accent-color:var(--teal);}input[type=number],select{width:100%;min-height:42px;padding:8px;border:1.5px solid var(--line-strong);border-radius:5px;background:var(--card);color:var(--ink);font-family:var(--mono);font-size:12px;}input[type=range]{width:100%;min-height:36px;}label{display:block;font-size:13px;font-weight:700;}label output{font:700 17px var(--mono);color:var(--teal);}code{font-family:var(--mono);font-size:.9em;}pre code{font-size:13px;}button{touch-action:manipulation;}.wrap{max-width:980px;}nav.toc a.home-link{font-size:12px;padding-left:0;margin:0 0 25px;}nav.toc .tnum{color:#716b56;}nav.toc a.active .tnum{color:var(--red);}.skip-link{position:fixed;left:16px;top:-100px;z-index:99;background:var(--ink);color:white;padding:12px;}.skip-link:focus{top:12px;}.rule-banner{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--ink);border-radius:8px;background:var(--card);box-shadow:var(--shadow-hard);margin:28px 0 16px;}.rule-banner div{text-align:center;padding:15px 8px;border-right:1px solid var(--line-strong);}.rule-banner div:last-child{border:0;}.rule-banner strong{display:block;font:700 clamp(35px,6vw,60px) var(--mono);color:var(--red);line-height:1.25;}.rule-banner span{font-size:14px;font-weight:700;}.three-up,.two-up{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}.two-up{grid-template-columns:repeat(2,minmax(0,1fr));}.three-up .card,.two-up .card{margin:12px 0;padding:18px;}.three-up h3,.two-up h3{font-size:20px;margin:10px 0;}.mini-label{font:600 10px var(--mono);letter-spacing:.08em;color:var(--teal);}.sequence,.number-tape{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0;}.sequence span{font:600 22px var(--mono);display:block;border:1px solid var(--teal);border-radius:5px;padding:10px 17px;background:#ecf5ed;}.sequence .excluded{border-style:dashed;border-color:var(--red);background:#fff1ed;color:var(--red);}.lab-body{padding:22px;}.controls-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start;}.controls-grid.two{grid-template-columns:repeat(2,minmax(0,1fr));}.controls-grid.three{grid-template-columns:repeat(3,minmax(0,1fr));}.controls-grid label>*{display:block;margin-top:5px;}.controls-grid label>output{display:inline;}.primary{background:var(--ink);color:var(--card);}.primary:hover{background:#36474e;}.phase-track{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0;}.phase-track span{padding:7px 9px;border:1px dashed var(--line-strong);border-radius:4px;font:600 11px var(--mono);}.phase-track .current{background:var(--highlight);border:1px solid var(--ink);}.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}.readouts>div{padding:12px 8px;text-align:center;background:var(--paper);border:1px solid var(--line-strong);border-radius:6px;}.readouts span{display:block;font-size:11px;color:var(--ink-soft);}.readouts strong{font:600 25px var(--mono);display:block;margin-top:5px;overflow-wrap:anywhere;}.status{background:var(--paper);padding:12px 14px;border-left:3px solid var(--teal);min-height:50px;}.status.error{border-color:var(--red);}.console{background:#1d2b30;color:#f8f2df;padding:16px;border-radius:6px;min-height:80px;font-family:var(--mono);font-size:14px;}.console .mini-label{color:#a9dace;display:block;margin-bottom:10px;}.table-scroll{overflow-x:auto;margin:20px 0;}table{border-collapse:collapse;background:var(--card);width:100%;font-size:14px;}caption{text-align:left;font:600 11px var(--mono);color:var(--teal);padding:0 0 10px;}th,td{text-align:left;border:1px solid var(--line-strong);padding:12px 14px;}th{background:var(--paper-2);}td code{white-space:nowrap;}.number-tape span{min-width:45px;padding:9px 5px;text-align:center;border:1px dashed var(--line-strong);border-radius:5px;color:var(--ink-soft);font:600 16px var(--mono);}.number-tape .visited{background:#dfefe6;border:2px solid var(--teal);color:var(--ink);}.number-tape small{display:block;font:9px var(--body);margin-top:3px;}.range-label{display:grid;grid-template-columns:auto 1fr 25px;align-items:center;gap:14px;margin-bottom:18px;}#fence-canvas{width:100%;height:auto;background:#e9f0f0;cursor:default;}.copy-status{font-size:13px;margin-left:12px;}.conversion output{display:block;font:600 clamp(20px,3vw,30px) var(--mono);margin:10px 0;}.conversion label{max-width:500px;}.histogram{display:flex;align-items:flex-end;gap:4px;margin:20px 0 0;min-height:140px;overflow-x:auto;padding-bottom:8px;}.hist-bin{flex:1;min-width:27px;text-align:center;font:600 10px var(--mono);}.hist-count{display:block;color:var(--ink-soft);height:18px;}.hist-bar{display:block;background:var(--teal);height:0;min-height:2px;width:100%;border-radius:3px 3px 0 0;margin-top:auto;}.hist-space{height:100px;display:flex;align-items:flex-end;}.hist-key{display:block;padding:5px 0;}.mod-tape{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-top:20px;}.mod-cell{border:1px solid var(--line-strong);border-radius:6px;text-align:center;padding:10px 2px;background:var(--paper);}.mod-cell.match{border:2px solid var(--teal);background:#e0f2e6;}.mod-cell b{font:700 22px var(--mono);display:block;}.mod-cell span{font-size:11px;}.mod-cell small{font:10px var(--mono);display:block;}.recap{background:var(--ink);color:var(--card);padding:30px;border-radius:10px;box-shadow:var(--shadow-hard);}.recap .section-tag{background:var(--highlight);color:var(--ink);}.recap pre{white-space:pre-wrap;font-family:var(--mono);padding:20px 0;}.recap h2{color:var(--highlight);}details{background:var(--paper);border:1px solid var(--line-strong);border-radius:6px;padding:14px 18px;margin:18px 0;}summary{cursor:pointer;font-weight:700;}footer p{line-height:1.9;}footer a{white-space:nowrap;}.quiz-options{display:grid;gap:8px;margin:12px 0;}.quiz-options .btn{text-align:left;text-transform:none;line-height:1.5;}.quiz-options .btn[aria-pressed=true]{background:var(--highlight);}.quiz-feedback{min-height:1.6em;}fieldset{min-width:0;}legend{font-weight:700;}.quiz-options label{display:block;padding:8px 10px;}.quiz-option{cursor:pointer;}@media(max-width:1100px){nav.toc{width:220px;padding:25px 15px;}.content{margin-left:220px;}.wrap{padding:0 28px;}.three-up{grid-template-columns:1fr;}.three-up .card{margin:0;}.three-up h3{margin:4px 0;}.three-up p{margin:6px 0;}}@media(max-width:760px){nav.toc{position:relative;width:100%;height:auto;border-right:0;border-bottom:2px solid var(--line-strong);padding:20px;display:flex;flex-wrap:wrap;gap:4px 8px;}.toc-brand,.toc-sub{width:100%;}nav.toc .toc-sub{margin-bottom:5px;}nav.toc a{font-size:12px;padding:6px;margin:0;}nav.toc a.home-link{width:100%;margin-bottom:10px;}.toc-foot,.toc-div{display:none!important;}.content{margin:0;}.wrap{padding:0 20px;}.hero{padding:32px 0 10px!important;}h1.title{font-size:38px;}h2{font-size:29px;}.lede{font-size:17px;}section{margin:42px 0;}.lab-body{padding:16px;}.controls-grid,.controls-grid.three{grid-template-columns:repeat(2,minmax(0,1fr));}.controls-grid.two{grid-template-columns:1fr;}.two-up{grid-template-columns:1fr;}.two-up .card{margin:0;}.readouts{gap:6px;}.readouts strong{font-size:21px;}.readouts span{font-size:10px;}.range-label{grid-template-columns:auto 1fr 25px;font-size:12px;gap:8px;}.mod-tape{grid-template-columns:repeat(4,minmax(0,1fr));}.rule-banner span{font-size:12px;}.rule-banner strong{font-size:38px;}figure.code code{font-size:12px;}.recap{padding:22px;}.demo-controls .btn{flex:1 1 140px;}.demo-title{font-size:10px!important;}.demo-bar{gap:5px;}.demo-bar .dot{flex:none;width:8px;height:8px;}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;}*{animation:none!important;transition:none!important;}}@media print{nav.toc,.skip-link,.demo-controls,.controls-grid,button{display:none!important;}.content{margin:0;}body{background:white;}section{break-inside:avoid;}.wrap{max-width:100%;padding:0;}.demo,.card,.recap{box-shadow:none;}.hero{padding-top:0!important;}}
+
+#trace-output{white-space:pre-wrap;}
+
+#skip-output{white-space:pre-wrap;}
+.fb-presets{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;}#fb-num{max-width:160px;display:block;margin-top:5px;}.fb-results pre{min-height:54px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:19px;margin-top:12px;}.fb-results p{font-size:14px;}.fb-full-output[hidden]{display:none;}.fb-full-output pre{max-height:300px;overflow:auto;font-size:14px;white-space:pre;}.fb-full-output h3{font-size:20px;}
+
+
+  #quiz-form .quiz-question{min-width:0;}
+  #quiz-form legend{font-family:var(--body);font-weight:700;font-size:17px;padding:0 7px;max-width:100%;}
+  #quiz-form .quiz-choices{display:grid;gap:8px;margin:10px 0;}
+  #quiz-form .quiz-choice{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;min-height:44px;border:1px solid var(--line-strong);border-radius:6px;cursor:pointer;line-height:1.5;}
+  #quiz-form .quiz-choice:hover{background:var(--paper-2);}
+  #quiz-form .quiz-choice:focus-within{outline:3px solid var(--blue);outline-offset:2px;}
+  #quiz-form input[type="radio"]{flex:0 0 auto;width:18px;height:18px;margin-top:3px;accent-color:var(--teal);}
+  #quiz-form code.inline{white-space:normal;overflow-wrap:anywhere;}
+  #quiz-form .quiz-feedback{padding:10px 12px;border-left:4px solid var(--line-strong);background:var(--paper);margin-bottom:0;}
+  #quiz-form .quiz-feedback[data-result="correct"]{border-color:var(--green);background:#f1faf3;}
+  #quiz-form .quiz-feedback[data-result="retry"]{border-color:var(--red);background:#fff6f4;}
+  .quiz-summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;}
+  #quiz-score{font-weight:700;}
+
+:root{--t-com:#526c44;--t-num:#14754f;--t-str:#14754f;--t-fn:#8e5d0e;--red:#c34025;--blue:#2459ce;}
+.toc-sub{font-size:12px;letter-spacing:.06em}.chip,.tag,.section-tag,.mini-label,.demo-bar .demo-title,figure.code figcaption{font-size:14px;letter-spacing:.025em}.btn{font-size:14px;text-transform:none;min-height:44px}.hint,nav.toc a.home-link,nav.toc a,.tnum,label,.readouts span,.phase-track span{font-size:14px}.mini-label{line-height:1.4}figure.code code{font-size:14px;letter-spacing:0}.toc-brand{font-size:26px}.toc-sub{line-height:1.5}nav.toc{width:256px}.content{margin-left:256px}.wrap{max-width:1050px}.hero{padding-top:46px!important}.lede{max-width:760px}.two-up{align-items:start}.two-up>*{min-width:0}.two-up figure.code{margin:0}.code-pair{margin:22px 0}.code-pair pre{min-height:224px}.code-pair .code-label{display:block;margin-bottom:8px;font-weight:700}.part{font:700 14px var(--mono);display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-strong);padding:5px 10px;border-radius:5px;background:var(--card)}.part b{font-size:16px;display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid currentColor;border-radius:50%}.part.init{color:#8b3e27}.part.test{color:#2459ce}.part.body{color:#176b61}.part.update{color:#785713}.parts-key{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}.execution{font:600 17px var(--mono);background:var(--ink);color:var(--card);padding:18px;border-radius:7px;margin:20px 0}.execution strong{color:var(--highlight)}.step-code{margin:0;background:var(--code-bg);padding:16px 10px;font:14px/1.85 var(--mono);overflow-x:auto;border:1px solid var(--line-strong);border-radius:7px;white-space:pre}.code-line{display:block;padding:1px 10px;border-left:4px solid transparent;min-height:28px;white-space:pre}.code-line[data-current=true]{border-left-color:var(--ink);background:var(--highlight);font-weight:700}.code-line .marker{color:var(--ink-soft);font-size:12px}.trace-controls{grid-template-columns:repeat(3,minmax(0,1fr))}.trace-labels{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.phase-track .current::before{content:'Now: ';font-weight:700}.readouts{margin:18px 0}.console-output{white-space:pre-wrap;overflow-wrap:anywhere}.trace-code-pair{margin:18px 0}.trace-code-pair h3{margin:0 0 8px}.readouts strong{font-size:24px}.parts-table td:first-child{width:175px}.table-scroll{border-radius:5px}table{min-width:570px}.compact-table{min-width:0}td code{white-space:normal;overflow-wrap:anywhere}.status{line-height:1.6}.machine-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:20px}.machine-wrap{border:1.5px solid var(--line-strong);border-radius:8px;background:#e7efec;padding:12px}.machine-wrap svg{display:block;width:100%;height:auto;max-height:380px}.machine-wrap svg text{font-family:var(--mono);font-weight:700}.machine-wrap .claw{transition:transform .4s ease}.machine-wrap .candy{transition:transform .4s ease}.sensor-label{font:600 14px var(--mono);text-align:center;margin:8px 0 0;min-height:24px}.sensor-box{background:var(--paper);border:1px solid var(--line-strong);border-radius:6px;padding:14px;margin-top:14px}.sensor-box label{margin-bottom:8px}.sensor-box .hint{margin-bottom:0}.crane-variables{grid-template-columns:1fr 1fr}.crane-variables strong{font-size:21px}.machine-code .step-code{font-size:13px;line-height:1.9}.crane-tally{font:600 16px var(--mono);margin:12px 0 0}.crane-tally span{font-size:24px;color:var(--teal)}.checkbox-label{display:flex;gap:10px;align-items:start;font-weight:500;margin-top:14px}.checkbox-label input{width:20px;height:20px;margin-top:2px;flex:none}.question{padding:18px 20px;margin:18px 0;border:1.5px solid var(--line-strong);border-radius:9px;background:var(--card)}.question legend{font-weight:700;padding:0 6px;max-width:100%;font-size:17px}.question label{display:flex;align-items:start;gap:10px;font-weight:400;margin:8px 0;padding:10px;border:1px solid var(--line-strong);border-radius:5px;cursor:pointer;font-size:16px}.question input{width:18px;height:18px;flex:none;margin-top:4px}.question label:hover{background:var(--paper)}.quiz-feedback{font-size:16px;padding:10px 12px;border-left:4px solid var(--teal);background:var(--paper)}.quiz-feedback[data-result=retry]{border-color:var(--red)}.quiz-feedback[data-result=correct]{border-color:var(--teal)}.quiz-feedback[hidden]{display:none}.quiz-summary{padding:20px;background:var(--card);border:1.5px solid var(--ink);border-radius:7px}.quiz-summary button{margin-right:12px}.recap code{font-size:16px;line-height:1.7}.recap ul{padding-left:22px}.recap li{margin:8px 0}.sources{font-size:14px;text-align:left;margin:18px 0}.sources p{margin:8px 0}.sources a{white-space:normal}footer{font-size:14px}.bad-loop-controls{max-width:600px;margin-bottom:20px}.noscript-note{padding:18px;background:var(--card);border:2px solid var(--red)}.recap .two-up{gap:24px}.recap h3{font-family:var(--body);font-size:18px}.scope-note{font-size:16px}.scope-code pre{min-height:235px}details summary{min-height:32px}select{font-size:14px;min-height:46px}input[type=number]{font-size:16px}footer .home-actions{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}.footnote{font-size:14px;color:var(--ink-soft)}[hidden]{display:none!important}button:disabled{opacity:.6}button[aria-pressed=true]{background:var(--highlight)}a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+@media(max-width:1200px){.machine-layout{grid-template-columns:1fr}.machine-wrap{max-width:550px;width:100%;margin:auto}.machine-code .step-code{font-size:14px}.wrap{padding:0 28px}.content{margin-left:256px}}
+@media(max-width:800px){nav.toc{position:relative;width:100%;height:auto;border-right:0;border-bottom:2px solid var(--line-strong);display:flex;flex-wrap:wrap;gap:4px 7px;padding:20px}.toc-brand,.toc-sub{width:100%}nav.toc .home-link{width:100%;margin-bottom:10px}nav.toc a{font-size:14px;margin:0;padding:6px}.toc-foot,.toc-div{display:none!important}.content{margin-left:0}.wrap{padding:0 20px}.hero{padding-top:28px!important}h1.title{font-size:38px}.two-up{grid-template-columns:1fr}.two-up .card{margin:0}.code-pair pre,.scope-code pre{min-height:0}.trace-controls{grid-template-columns:1fr 1fr}.trace-controls label:last-child{grid-column:1/-1}.machine-layout{grid-template-columns:1fr}.demo-bar .demo-title{font-size:13px!important}.demo-controls .btn{flex:1 1 140px}.readouts{gap:7px}.readouts strong{font-size:22px}.readouts span{font-size:14px}.phase-track span{font-size:14px}figure.code code,.step-code{font-size:14px}.machine-code .step-code{font-size:13px}.code-line{padding-left:6px;padding-right:6px}.recap{padding:22px}.part{font-size:13px}.recap .two-up{gap:0}.quiz-summary{display:block}.quiz-summary p{margin-bottom:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{nav.toc,.demo-controls,.trace-controls,.sensor-box,.quiz-summary button,.skip-link{display:none!important}.content{margin:0}.wrap{max-width:100%;padding:0}body{background:white}section{break-inside:auto}.code-pair,.machine-layout{break-inside:avoid}.question{break-inside:avoid}.recap{background:white;color:var(--ink);border:2px solid var(--ink)}.recap h2{color:var(--ink)}.execution{background:white;color:var(--ink);border:1px solid var(--ink)}.execution strong{color:var(--ink)}details>*{display:block}footer .home-actions{display:none}}
+
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to lesson</a>
+<nav class="toc" aria-label="Lesson sections">
+  <a class="home-link" href="https://apcsp-for-loops-bryant-1116.candyimpala2.chatgpt.site/">Course home</a>
+  <div class="toc-brand">While loops<span class="dot">.</span></div>
+  <div class="toc-sub">AP CSP · Processing (Java)</div>
+  <a href="#parts" class="active">The four components</a>
+  <a href="#trace">Trace both loops</a>
+  <a href="#crane">Play until you win</a>
+  <a href="#compare">For and while compared</a>
+  <a href="#scope">Variable scope</a>
+  <a href="#infinite">When loops keep going</a>
+  <a href="#practice">Check your understanding</a>
+  <div class="toc-div"></div>
+  <a href="#recap">Quick reference</a>
+  <a href="https://apcsp-for-loops-bryant-1116.candyimpala2.chatgpt.site/for-loops.html">Review for loops</a>
+  <span class="toc-foot">Check the condition.<br>Run the body.<br>Check again.</span>
+</nav>
+<div class="content">
+<header class="hero"><div class="wrap">
+  <span class="tag">AP CSP · Processing (Java Mode)</span>
+  <h1 class="title">While loops.<br><span class="em">Repeat while the condition is true.</span></h1>
+  <p class="lede">A <code class="inline">while</code> loop checks a condition before each repetition. Reorganize a counting loop, then use a candy crane to explore repetition without knowing the number of tries.</p>
+  <div class="hero-meta"><span class="chip">while (condition)</span><span class="chip">for vs. while</span><span class="chip">Play until you win</span></div>
+  <div class="execution"><strong>Check first.</strong> If true, run the body. Then check again.</div>
+</div></header>
+<main class="wrap" id="main">
+<noscript><p class="noscript-note">Enable JavaScript to use the interactive demonstrations. The explanations, comparisons, and code examples remain readable below.</p></noscript>
+
+<section id="parts">
+  <span class="section-tag">The four components</span>
+  <h2>Same counting steps. Different placement.</h2>
+  <p>In our counting examples, label the pieces in the order they <em>execute</em>: <b>(1) initialization, (2) conditional, (3) loop body, (4) incrementer.</b> The conditional is the Boolean test that decides whether the body runs.</p>
+  <div class="parts-key" aria-label="Four counting loop components"><span class="part init"><b>1</b> Initialization</span><span class="part test"><b>2</b> Conditional</span><span class="part body"><b>3</b> Loop body</span><span class="part update"><b>4</b> Incrementer</span></div>
+  <div class="two-up code-pair">
+    <figure class="code"><figcaption>For loop · three parts in the header</figcaption><pre><code class="proc">//    (1)       (2)    (4)
+for (int i = 0; i &lt; 5; i++) {
+  println(i); // (3) loop body
+}</code></pre></figure>
+    <figure class="code"><figcaption>While loop · the pieces move</figcaption><pre><code class="proc">int i = 0;       // (1)
+while (i &lt; 5) {  // (2)
+  println(i);    // (3)
+  i++;           // (4)
+}</code></pre></figure>
+  </div>
+  <p>Both versions print <code class="inline">0 1 2 3 4</code>, each value on its own line. The incrementer appears before the body <em>on the page</em> in a <code class="inline">for</code> loop, but it runs <b>after</b> the body.</p>
+  <div class="execution">Run <strong>1</strong> once. Then repeat <strong>2, 3, 4</strong>. Stop when <strong>2</strong> is false.</div>
+  <div class="table-scroll"><table class="parts-table"><caption>Where each counting component goes</caption><thead><tr><th>Component</th><th>For loop</th><th>While loop</th></tr></thead><tbody>
+    <tr><td><b>1. Initialization</b></td><td>First part of the header.</td><td>Before the loop.</td></tr>
+    <tr><td><b>2. Conditional</b></td><td>Middle part of the header.</td><td>Inside the parentheses after <code>while</code>.</td></tr>
+    <tr><td><b>3. Loop body</b></td><td>Inside the braces.</td><td>Inside the braces.</td></tr>
+    <tr><td><b>4. Incrementer</b></td><td>Last part of the header; runs after the body.</td><td>Inside the braces, after the work in this example.</td></tr>
+  </tbody></table></div>
+  <div class="callout blue"><span class="lbl">Keep the update inside</span>If you put <code class="inline">i++;</code> <em>after</em> the closing brace of the <code class="inline">while</code> loop, the loop cannot reach it while <code class="inline">i &lt; 5</code> stays true.</div>
+  <p class="footnote">These four labels describe our counting pattern. A while loop can use a changing Boolean instead of an incrementer, as the candy crane does below.</p>
+</section>
+
+<section id="trace">
+  <span class="section-tag">Trace both loops</span>
+  <h2>Watch the same operation in both versions.</h2>
+  <p>Choose <b>Next step</b> to run one component. Both code panels highlight the operation that just ran. Change a setting to start a new trace.</p>
+  <div class="demo">
+    <div class="demo-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="demo-title">Counting loop · synchronized trace</span></div>
+    <div class="lab-body">
+      <div class="controls-grid trace-controls">
+        <label>Start <select id="trace-start"><option value="0">0 · class default</option><option value="1">1</option><option value="5">5</option></select></label>
+        <label>Stop before <input id="trace-limit" type="number" min="0" max="12" step="1" value="5"></label>
+        <label>Incrementer <select id="trace-step"><option value="1">i++ · add 1</option><option value="2">i += 2</option><option value="3">i += 3</option></select></label>
+      </div>
+      <div class="two-up trace-code-pair"><div><h3>For</h3><pre class="step-code" id="trace-for" aria-label="For loop code"></pre></div><div><h3>While</h3><pre class="step-code" id="trace-while" aria-label="While loop code"></pre></div></div>
+      <div class="phase-track" id="trace-phases" aria-label="Operation that just ran"><span data-phase="init">1. Initialization</span><span data-phase="test">2. Conditional</span><span data-phase="body">3. Body</span><span data-phase="update">4. Incrementer</span></div>
+      <div class="readouts"><div><span>Counter i</span><strong id="trace-counter">—</strong></div><div><span>Body runs</span><strong id="trace-count">0</strong></div><div><span>Latest test</span><strong id="trace-test">—</strong></div></div>
+      <p class="status" id="trace-status" role="status">Ready. Run initialization first.</p>
+      <div class="console"><span class="mini-label">Print output · both versions</span><div class="console-output" id="trace-output">No output yet.</div></div>
+    </div>
+    <div class="demo-controls"><button class="btn primary" id="trace-next" type="button">Next step</button><button class="btn" id="trace-auto" type="button" aria-pressed="false">Auto play</button><button class="btn" id="trace-reset" type="button">Reset trace</button><button class="btn" id="trace-default" type="button">Class default</button></div>
+  </div>
+  <div class="callout"><span class="lbl">The final check matters</span>With the default settings, the body runs five times, but the conditional is checked <b>six</b> times. The final check is <code class="inline">5 &lt; 5</code>, which is false. Try setting both start and limit to 5: the body runs <b>zero</b> times.</div>
+  <p class="footnote">The highlighted <code class="inline">for</code> header contains three operations; the numbered label identifies which one ran. The counter display explains execution. It does not change where a variable is in scope.</p>
+</section>
+
+<section id="crane">
+  <span class="section-tag">Play until you win</span>
+  <h2>The next try might be the winning try.</h2>
+  <p>A candy crane promises <b>“play until you win.”</b> You do not know how many attempts success will take. You do know the condition for another attempt: <b>you have not won candy yet.</b></p>
+  <figure class="code"><figcaption>Candy crane · pseudocode</figcaption><pre><code class="proc">boolean wonCandy = false;
+
+while (!wonCandy) {
+  moveClaw();
+  dropClaw();
+
+  // The sensor gives a fresh result after this drop.
+  if (candyDroppedDownChute) {
+    wonCandy = true;
+  }
+}</code></pre></figure>
+  <p><code class="inline">!wonCandy</code> means <b>NOT wonCandy</b>. It has the same meaning as <code class="inline">wonCandy == false</code>. After a miss, <code class="inline">wonCandy</code> stays false, so the loop tries again. After a win, it becomes true; the <b>next</b> loop check fails.</p>
+  <div class="demo">
+    <div class="demo-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="demo-title">Candy crane · one instruction at a time</span></div>
+    <div class="lab-body">
+      <p>Choose a pretend sensor reading for the next drop, then step through the code. Try two misses followed by a win. The loop itself is never given a number of attempts.</p>
+      <div class="machine-layout">
+        <div>
+          <div class="machine-wrap">
+            <svg viewBox="0 0 420 340" role="img" aria-labelledby="machine-title machine-desc">
+              <title id="machine-title">Candy crane simulation</title><desc id="machine-desc">A claw above wrapped candies. Sensor and variable readouts describe each result below.</desc>
+              <rect x="20" y="14" width="380" height="310" rx="20" fill="#fffef9" stroke="#1d2b30" stroke-width="4"/>
+              <path d="M40 14 H380 Q400 14 400 34 V68 H20 V34 Q20 14 40 14" fill="#1d2b30"/>
+              <text x="210" y="48" text-anchor="middle" fill="#ffe08a" font-size="23">PLAY UNTIL YOU WIN</text>
+              <rect x="38" y="84" width="344" height="180" rx="8" fill="#e7efec" stroke="#809a94" stroke-width="2"/>
+              <path d="M56 98 H365" stroke="#1d2b30" stroke-width="6" stroke-linecap="round"/>
+              <g id="claw-group" class="claw" transform="translate(130 98)"><path id="claw-cable" d="M0 0 V25" stroke="#1d2b30" stroke-width="4"/><g id="claw-head" transform="translate(0 25)"><circle r="8" fill="#c34025"/><path d="M-5 4 L-20 24 L-10 34 M5 4 L20 24 L10 34" fill="none" stroke="#1d2b30" stroke-width="5" stroke-linecap="round"/></g></g>
+              <g fill="#e5a93a" stroke="#1d2b30" stroke-width="2"><path d="M75 231 l-12 -9 v20z M107 231 l12 -9 v20z"/><rect x="75" y="218" width="32" height="26" rx="9"/></g>
+              <g transform="translate(88 -7)" fill="#5f97b0" stroke="#1d2b30" stroke-width="2"><path d="M75 231 l-12 -9 v20z M107 231 l12 -9 v20z"/><rect x="75" y="218" width="32" height="26" rx="9"/></g>
+              <g transform="translate(166 0)" fill="#c34025" stroke="#1d2b30" stroke-width="2"><path d="M75 231 l-12 -9 v20z M107 231 l12 -9 v20z"/><rect x="75" y="218" width="32" height="26" rx="9"/></g>
+              <path d="M306 221 H370 V276 H306" fill="#c4d9d4" stroke="#1d2b30" stroke-width="3"/>
+              <rect x="300" y="283" width="72" height="24" rx="5" fill="#1d2b30"/>
+              <text x="336" y="302" text-anchor="middle" fill="#fffef9" font-size="14">CHUTE</text>
+              <g id="won-candy-icon" class="candy" visibility="hidden" transform="translate(319 255)" fill="#e5a93a" stroke="#1d2b30" stroke-width="2"><path d="M0 0 l-8 -7 v14z M27 0 l8 -7 v14z"/><rect x="0" y="-10" width="27" height="20" rx="7"/></g>
+              <text x="48" y="293" fill="#1d2b30" font-size="14" id="machine-label">READY TO PLAY</text>
+            </svg>
+            <p class="sensor-label" id="crane-sensor-label">Sensor: no drop yet</p>
+          </div>
+          <div class="sensor-box"><label for="crane-outcome">Simulated sensor on the next drop</label><select id="crane-outcome"><option value="miss">Miss · no candy in the chute</option><option value="win">Win · candy drops down the chute</option></select><p class="hint">This controls the demo sensor, not a loop counter. Real results would come from the machine.</p><label class="checkbox-label"><input type="checkbox" id="crane-already"><span>Start with candy already won; reset to apply.</span></label></div>
+          <p class="crane-tally">Attempts observed: <span id="crane-attempts">0</span></p><p class="hint">The demo counts attempts for us. This counter is not in the pseudocode.</p>
+        </div>
+        <div class="machine-code"><pre class="step-code" id="crane-code" aria-label="Candy crane instructions"></pre>
+          <div class="readouts crane-variables"><div><span>wonCandy</span><strong id="crane-won">—</strong></div><div><span>!wonCandy</span><strong id="crane-condition">—</strong></div></div>
+          <p class="status" id="crane-status" role="status">Ready. Initialize wonCandy to false.</p>
+        </div>
+      </div>
+    </div>
+    <div class="demo-controls"><button class="btn primary" id="crane-next" type="button">Next instruction</button><button class="btn" id="crane-reset" type="button">Reset crane</button></div>
+  </div>
+  <div class="callout green"><span class="lbl">A condition can change without counting</span>This loop has initialization, a conditional, and a body. It has <b>no numeric incrementer</b>. The body updates <code class="inline">wonCandy</code> when the sensor reports success. A miss does not have to change it.</div>
+  <p>The pseudocode assumes <code class="inline">moveClaw()</code> and <code class="inline">dropClaw()</code> finish their actions before the next instruction, and that the sensor is refreshed after each drop. These are imaginary machine operations, not built-in Processing functions.</p>
+</section>
+
+<section id="compare">
+  <span class="section-tag">For and while compared</span>
+  <h2>Choose the form that makes the repetition clear.</h2>
+  <p>Use a <code class="inline">for</code> loop when a counter or regular progression organizes the work. Use a <code class="inline">while</code> loop when an ongoing condition is the clearest reason to repeat, especially when you do not know the number of attempts.</p>
+  <div class="table-scroll"><table><caption>Common uses and actual language rules</caption><thead><tr><th>Question</th><th>For</th><th>While</th></tr></thead><tbody>
+    <tr><td>What does the header hold?</td><td><code>initialization; condition; update</code></td><td>The condition.</td></tr>
+    <tr><td>Typical choice?</td><td>Draw 20 fence posts; visit regularly spaced positions.</td><td>Keep trying until candy is won.</td></tr>
+    <tr><td>When is the condition checked?</td><td>Before each body run.</td><td>Before each body run.</td></tr>
+    <tr><td>Can the body run zero times?</td><td>Yes, if the first check is false.</td><td>Yes, if the first check is false.</td></tr>
+    <tr><td>Must the repetition count be known first?</td><td>No. That is a common use, not a requirement.</td><td>No.</td></tr>
+    <tr><td>Is a numeric incrementer required?</td><td>No. The update slot may be empty.</td><td>No. The body may change a Boolean or other state.</td></tr>
+    <tr><td>Can it keep going forever?</td><td>Yes.</td><td>Yes.</td></tr>
+    <tr><td>Can its variable be used afterward?</td><td>Depends on where it was declared.</td><td>Depends on where it was declared.</td></tr>
+  </tbody></table></div>
+  <div class="callout blue"><span class="lbl">Conversion and choosing a loop</span>Our counting <code class="inline">for</code> loops can be rewritten as <code class="inline">while</code> loops by moving the pieces. <b>An unknown number of repetitions does not prevent a for loop in Java.</b> For the candy crane, <code class="inline">while</code> simply expresses the idea more naturally.</div>
+  <details><summary>See the candy crane written as a for loop</summary>
+    <p>A Java <code class="inline">for</code> loop can use the same Boolean condition. Its two semicolons remain even when the initialization and update slots are empty.</p>
+    <figure class="code"><figcaption>Same condition · no numeric incrementer</figcaption><pre><code class="proc">boolean wonCandy = false;
+for (; !wonCandy; ) {
+  moveClaw();
+  dropClaw();
+  if (candyDroppedDownChute) {
+    wonCandy = true;
+  }
+}</code></pre></figure>
+    <p>We still prefer <code class="inline">while (!wonCandy)</code> here because the condition is the main idea.</p>
+  </details>
+</section>
+
+<section id="scope">
+  <span class="section-tag">Variable scope</span>
+  <h2>Where you declare it determines where you can use it.</h2>
+  <p>In our first <code class="inline">for</code> example, <code class="inline">i</code> was declared <em>in the header</em>. In the <code class="inline">while</code> version, it was declared <em>before the loop</em>. That placement explains the difference you saw in class.</p>
+  <div class="two-up code-pair scope-code">
+    <figure class="code"><figcaption>Declared in for · loop scope</figcaption><pre><code class="proc">void setup() {
+  for (int i = 0; i &lt; 5; i++) {
+    println(i);
+  }
+  // println(i); // ERROR:
+  // i is out of scope here.
+}</code></pre></figure>
+    <figure class="code"><figcaption>Declared before while · enclosing block</figcaption><pre><code class="proc">void setup() {
+  int i = 0;
+  while (i &lt; 5) {
+    println(i);
+    i++;
+  }
+  println(i); // Works: prints 5.
+}</code></pre></figure>
+  </div>
+  <div class="callout"><span class="lbl">Body value vs. value after the loop</span>The last value printed <em>inside</em> the default loop is <b>4</b>. The value after the final increment is <b>5</b>, which makes the next check false.</div>
+  <details><summary>A for loop can also use a variable declared before it</summary>
+    <figure class="code"><figcaption>The declaration moves · the variable stays in scope afterward</figcaption><pre><code class="proc">void setup() {
+  int i = 0;
+  for (; i &lt; 5; i++) {
+    println(i);
+  }
+  println(i); // Works: prints 5.
+}</code></pre></figure>
+  </details>
+  <p class="scope-note">A variable declared before a <code class="inline">while</code> loop is still local to its enclosing block. In the example, <code class="inline">i</code> is available later in <code class="inline">setup()</code>; it does not become a global variable or become available in <code class="inline">draw()</code>. A new variable declared inside either loop’s braces stays inside that body block.</p>
+</section>
+
+<section id="infinite">
+  <span class="section-tag">When loops keep going</span>
+  <h2>What will make the next check false?</h2>
+  <p>Without an incrementer, a <code class="inline">while</code> loop can still finish: the candy crane changes a Boolean. With an incrementer, a loop can still run forever if the condition never becomes false.</p>
+  <div class="demo"><div class="demo-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="demo-title">Stopping conditions · bounded preview</span></div>
+    <div class="lab-body"><div class="bad-loop-controls"><label for="bug-case">Investigate an example</label><select id="bug-case"><option value="missing">Missing incrementer · i never changes</option><option value="fixed">Working count · i increases by 1</option><option value="skip">Changing i · skips the stopping value</option><option value="boolean">Boolean · success is never recorded</option></select></div>
+      <figure class="code"><figcaption>Code to inspect · preview simulates up to six body runs</figcaption><pre><code class="proc" id="bug-code"></code></pre></figure>
+      <div class="console"><span class="mini-label">Preview output</span><div class="console-output" id="bug-output">Choose Preview loop to inspect this example.</div></div>
+      <p class="status" id="bug-status" role="status">Predict whether the condition can become false.</p>
+    </div><div class="demo-controls"><button class="btn primary" id="bug-run" type="button">Preview loop</button></div>
+  </div>
+  <div class="two-up code-pair"><figure class="code"><figcaption>Always true · while</figcaption><pre><code class="proc">while (true) {
+  println("Still running");
+}</code></pre></figure><figure class="code"><figcaption>Always true · for</figcaption><pre><code class="proc">for (;;) {
+  println("Still running");
+}</code></pre></figure></div>
+  <div class="callout"><span class="lbl">Processing runs a loop before moving on</span>A loop inside <code class="inline">setup()</code> or <code class="inline">draw()</code> runs to completion before that function continues. An endless loop can freeze the sketch. Use the bounded previews here to study these examples.</div>
+  <p>If your Processing sketch needs to respond to future mouse clicks or key presses, keep state across calls to <code class="inline">draw()</code> and use event functions. A <code class="inline">while</code> loop does not automatically wait for the next frame or give event functions a turn.</p>
+</section>
+
+<section id="practice">
+  <span class="section-tag">Check your understanding</span>
+  <h2>Predict. Check. Explain.</h2>
+  <p>Answer all eight questions, then check your understanding. You can change answers and try again.</p>
+  <form id="quiz-form"><div id="quiz-questions"></div><div class="quiz-summary"><p id="quiz-score" role="status">No answers checked yet.</p><div><button class="btn primary" type="submit">Check answers</button><button class="btn" id="quiz-reset" type="button">Reset questions</button></div></div></form>
+</section>
+
+<section id="recap"><div class="recap">
+  <span class="section-tag">Quick reference</span><h2>Check. Repeat. Check again.</h2>
+  <div class="two-up"><div><h3>Counting</h3><pre><code>int i = 0;       // 1
+while (i &lt; 5) {  // 2
+  println(i);    // 3
+  i++;           // 4
+}</code></pre></div><div><h3>Waiting for a successful result</h3><pre><code>boolean wonCandy = false;
+while (!wonCandy) {
+  // Try to win.
+  // Update wonCandy on success.
+}</code></pre></div></div>
+  <ul><li>The condition is tested <b>before</b> each body run; zero repetitions are possible.</li><li>Counted for and while loops follow the same execution order.</li><li>A numeric incrementer is optional; identify what can change the condition.</li><li>For usually highlights a progression. While usually highlights an ongoing condition.</li><li>Scope follows the declaration. Either loop type can run forever.</li></ul>
+</div></section>
+</main>
+<footer><div class="wrap"><span class="hand">Make the stopping condition part of your thinking.</span><p>AP CSP · Processing in Java Mode</p><div class="home-actions"><a href="https://apcsp-for-loops-bryant-1116.candyimpala2.chatgpt.site/">Course home</a><a href="https://apcsp-for-loops-bryant-1116.candyimpala2.chatgpt.site/for-loops.html">For-loop lesson</a><a href="while-loops.html" download="while-loops.html">Download this lesson</a></div><details class="sources"><summary>Language references</summary><p><a href="https://processing.org/reference/while">Processing while reference</a> · Condition checks and sketch execution.</p><p><a href="https://docs.oracle.com/javase/tutorial/java/nutsandbolts/for.html">Oracle Java for statement</a> · Execution order, variable scope, and optional header expressions.</p><p><a href="https://docs.oracle.com/javase/tutorial/java/nutsandbolts/while.html">Oracle Java while statement</a> · Boolean conditions and pretest repetition.</p></details></div></footer>
+</div>
+
+<script>
+'use strict';
+
+const byId = id => document.getElementById(id);
+const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+function highlight(source) {
+  const token = /\/\/[^\n]*|"(?:\\.|[^"\\])*"|\b(?:boolean|int|void|String|float|for|while|if|else|true|false|println|print|setup|draw)\b|\b\d+\b/g;
+  let result = '', end = 0;
+  for (const match of source.matchAll(token)) {
+    result += escapeHtml(source.slice(end, match.index));
+    const word = match[0];
+    const type = word.startsWith('//') ? 'com' : word.startsWith('"') ? 'str' : /^\d/.test(word) ? 'num' : /^(boolean|int|void|String|float)$/.test(word) ? 'type' : /^(println|print|setup|draw)$/.test(word) ? 'builtin' : 'kw';
+    result += `<span class="t-${type}">${escapeHtml(word)}</span>`;
+    end = match.index + word.length;
+  }
+  return result + escapeHtml(source.slice(end));
+}
+
+function renderLines(target, lines, current) {
+  target.replaceChildren(...lines.map(([text, phases]) => {
+    const line = document.createElement('span');
+    line.className = 'code-line';
+    line.dataset.current = String(Boolean(current && phases.includes(current)));
+    line.innerHTML = highlight(text || ' ');
+    return line;
+  }));
+}
+
+document.querySelectorAll('code.proc').forEach(node => {node.innerHTML = highlight(node.textContent);});
+
+// The counting tracer uses an explicit state machine: one click is one operation.
+let trace, traceTimer = null;
+function stopTraceTimer() {
+  if (traceTimer !== null) clearInterval(traceTimer);
+  traceTimer = null;
+  byId('trace-auto').textContent = 'Auto play';
+  byId('trace-auto').setAttribute('aria-pressed', 'false');
+}
+
+function traceSettings() {
+  let limit = Number(byId('trace-limit').value);
+  if (!Number.isFinite(limit)) limit = 5;
+  limit = Math.max(0, Math.min(12, Math.trunc(limit)));
+  byId('trace-limit').value = limit;
+  return {start:Number(byId('trace-start').value),limit,step:Number(byId('trace-step').value)};
+}
+
+function renderTrace() {
+  const {start,limit,step} = trace.settings;
+  const update = step === 1 ? 'i++' : `i += ${step}`;
+  renderLines(byId('trace-for'), [
+    [`//  (1) init; (2) test; (4) update`, []],
+    [`for (int i = ${start}; i < ${limit}; ${update}) {`, ['init','test','update']],
+    ['  println(i); // (3)', ['body']],
+    ['}', []]
+  ], trace.last);
+  renderLines(byId('trace-while'), [
+    [`int i = ${start};      // (1)`, ['init']],
+    [`while (i < ${limit}) { // (2)`, ['test']],
+    ['  println(i);   // (3)', ['body']],
+    [`  ${update};${step === 1 ? '        ' : '     '}// (4)`, ['update']],
+    ['}', []]
+  ], trace.last);
+  byId('trace-counter').textContent = trace.i === null ? '—' : trace.i;
+  byId('trace-count').textContent = trace.runs;
+  byId('trace-test').textContent = trace.result === null ? '—' : String(trace.result);
+  byId('trace-output').textContent = trace.output.length ? trace.output.join('\n') : 'No output yet.';
+  byId('trace-status').textContent = trace.message;
+  byId('trace-next').disabled = trace.done;
+  byId('trace-auto').disabled = trace.done;
+  byId('trace-phases').querySelectorAll('[data-phase]').forEach(el => {
+    const current = el.dataset.phase === trace.last;
+    el.classList.toggle('current',current);
+    if (current) el.setAttribute('aria-current','step'); else el.removeAttribute('aria-current');
+  });
+}
+
+function resetTrace() {
+  stopTraceTimer();
+  trace = {settings:traceSettings(),i:null,runs:0,checks:0,result:null,output:[],next:'init',last:null,done:false,message:'Ready. Run initialization first.'};
+  renderTrace();
+}
+
+function nextTrace() {
+  if (trace.done) return;
+  const operation = trace.next;
+  trace.last = operation;
+  const {start,limit,step} = trace.settings;
+  if (operation === 'init') {
+    trace.i = start;
+    trace.next = 'test';
+    trace.message = `1. Initialize i to ${start}. This happens once. Next: check i < ${limit}.`;
+  } else if (operation === 'test') {
+    trace.result = trace.i < limit;
+    trace.checks++;
+    if (trace.result) {
+      trace.next = 'body';
+      trace.message = `2. Check ${trace.i} < ${limit}: true. Next: run the body.`;
+    } else {
+      trace.done = true;
+      stopTraceTimer();
+      trace.message = `2. Check ${trace.i} < ${limit}: false. Exit both loops. Body ran ${trace.runs} ${trace.runs === 1 ? 'time' : 'times'}; condition checked ${trace.checks} ${trace.checks === 1 ? 'time' : 'times'}.`;
+    }
+  } else if (operation === 'body') {
+    trace.output.push(trace.i);
+    trace.runs++;
+    trace.next = 'update';
+    trace.message = `3. Run the body: println(i) prints ${trace.i}. Next: run the incrementer.`;
+  } else {
+    const previous = trace.i;
+    trace.i += step;
+    trace.next = 'test';
+    trace.message = `4. Increment i: ${previous} + ${step} = ${trace.i}. Next: check the conditional again, not initialization.`;
+  }
+  renderTrace();
+}
+
+byId('trace-next').addEventListener('click',nextTrace);
+byId('trace-reset').addEventListener('click',resetTrace);
+['trace-start','trace-limit','trace-step'].forEach(id => byId(id).addEventListener('change',resetTrace));
+byId('trace-default').addEventListener('click',() => {
+  byId('trace-start').value = '0'; byId('trace-limit').value = '5'; byId('trace-step').value = '1'; resetTrace();
+});
+byId('trace-auto').addEventListener('click',() => {
+  if (traceTimer !== null) {stopTraceTimer(); return;}
+  byId('trace-auto').textContent = 'Pause';
+  byId('trace-auto').setAttribute('aria-pressed','true');
+  traceTimer = setInterval(nextTrace,650);
+  nextTrace();
+});
+resetTrace();
+
+// The crane reads the selected sensor only after dropClaw, once per attempt.
+let crane;
+function renderCrane() {
+  renderLines(byId('crane-code'),[
+    [`boolean wonCandy = ${crane.initialWon};`, ['init']],
+    ['',[]],
+    ['while (!wonCandy) {', ['test']],
+    ['  moveClaw();', ['move']],
+    ['  dropClaw();', ['drop']],
+    ['  if (candyDroppedDownChute) {', ['if']],
+    ['    wonCandy = true;', ['win']],
+    ['  }', []],
+    ['}', []]
+  ],crane.last);
+  byId('crane-won').textContent = crane.won === null ? '—' : String(crane.won);
+  byId('crane-condition').textContent = crane.won === null ? '—' : String(!crane.won);
+  byId('crane-status').textContent = crane.message;
+  byId('crane-attempts').textContent = crane.attempts;
+  byId('crane-next').disabled = crane.done;
+  byId('claw-group').setAttribute('transform',`translate(${crane.clawX} 98)`);
+  byId('claw-cable').setAttribute('d',`M0 0 V${crane.clawY}`);
+  byId('claw-head').setAttribute('transform',`translate(0 ${crane.clawY})`);
+  byId('won-candy-icon').setAttribute('visibility',crane.sensor === true ? 'visible' : 'hidden');
+  byId('crane-sensor-label').textContent = crane.sensor === null ? 'Sensor: no drop yet' : `candyDroppedDownChute: ${crane.sensor}`;
+  byId('machine-label').textContent = crane.done ? (crane.attempts ? 'CANDY WON' : 'ALREADY WON') : crane.last === 'drop' ? (crane.sensor ? 'SENSOR TRUE' : 'MISSED THE CHUTE') : crane.last === 'win' ? 'SUCCESS RECORDED' : crane.last === 'move' ? 'CLAW MOVED' : 'READY TO PLAY';
+}
+
+function resetCrane() {
+  const initialWon = byId('crane-already').checked;
+  crane = {initialWon,won:null,sensor:null,attempts:0,next:'init',last:null,done:false,clawX:130,clawY:25,message:`Ready. Initialize wonCandy to ${initialWon}.`};
+  renderCrane();
+}
+
+function nextCrane() {
+  if (crane.done) return;
+  const operation = crane.next;
+  crane.last = operation;
+  if (operation === 'init') {
+    crane.won = crane.initialWon;
+    crane.next = 'test';
+    crane.message = `Initialize wonCandy to ${crane.won}. Next: check !wonCandy.`;
+  } else if (operation === 'test') {
+    if (!crane.won) {
+      crane.next = 'move';
+      crane.message = 'Check !wonCandy: !false is true. Enter the body for another attempt.';
+    } else {
+      crane.done = true;
+      crane.message = `Check !wonCandy: !true is false. Exit. The body ran ${crane.attempts} ${crane.attempts === 1 ? 'time' : 'times'}. No new attempt begins.`;
+    }
+  } else if (operation === 'move') {
+    crane.clawX = crane.attempts % 2 === 0 ? 245 : 175;
+    crane.clawY = 25;
+    crane.next = 'drop';
+    crane.message = 'moveClaw() finishes positioning the claw. Next: drop it.';
+  } else if (operation === 'drop') {
+    crane.clawY = 96;
+    crane.attempts++;
+    crane.sensor = byId('crane-outcome').value === 'win';
+    crane.next = 'if';
+    crane.message = `dropClaw() finishes attempt ${crane.attempts}. The fresh sensor reading is ${crane.sensor}. wonCandy is still ${crane.won}; the if statement has not run yet.`;
+  } else if (operation === 'if') {
+    if (crane.sensor) {
+      crane.next = 'win';
+      crane.message = 'if (candyDroppedDownChute) is true. Next: enter the if body and set wonCandy to true.';
+    } else {
+      crane.next = 'test';
+      crane.message = 'The sensor condition is false. Skip the if body; wonCandy stays false. Next: return to the while condition.';
+    }
+  } else {
+    crane.won = true;
+    crane.next = 'test';
+    crane.message = 'Set wonCandy to true. Finish this body, then check !wonCandy again. The loop exits at that next check.';
+  }
+  renderCrane();
+}
+byId('crane-next').addEventListener('click',nextCrane);
+byId('crane-reset').addEventListener('click',resetCrane);
+resetCrane();
+
+const bugCases = {
+  missing:{code:'int i = 0;\nwhile (i < 3) {\n  println(i);\n  // Missing: i++;\n}',explain:'i stays 0, so 0 < 3 remains true. The real loop would keep printing 0.'},
+  fixed:{code:'int i = 0;\nwhile (i < 3) {\n  println(i);\n  i++;\n}',explain:'i reaches 3. The check 3 < 3 is false, so the loop finishes.'},
+  skip:{code:'int i = 0;\nwhile (i != 5) {\n  println(i);\n  i += 2;\n}',explain:'i visits even values and never equals 5. Changing a variable does not guarantee a stopping condition will be reached.'},
+  boolean:{code:'boolean wonCandy = false;\nwhile (!wonCandy) {\n  moveClaw();\n  dropClaw();\n  // Missing: record a successful sensor result.\n}',explain:'wonCandy stays false even if candy is won. !wonCandy stays true because this version never records success.'}
+};
+
+function showBugCase() {
+  byId('bug-code').innerHTML = highlight(bugCases[byId('bug-case').value].code);
+  byId('bug-output').textContent = 'Choose Preview loop to inspect this example.';
+  byId('bug-status').textContent = 'Predict whether the condition can become false.';
+  byId('bug-status').classList.remove('error');
+}
+
+function previewBug() {
+  const kind = byId('bug-case').value;
+  const example = bugCases[kind];
+  const output = [];
+  let i = 0, running = true;
+  // This is always bounded. No displayed endless loop is executed in the browser.
+  for (let pass = 0; pass < 6 && running; pass++) {
+    if (kind === 'boolean') output.push('wonCandy: false');
+    else {
+      running = kind === 'skip' ? i !== 5 : i < 3;
+      if (!running) break;
+      output.push(i);
+      if (kind === 'fixed') i++;
+      if (kind === 'skip') i += 2;
+    }
+  }
+  running = kind === 'boolean' || (kind === 'skip' ? i !== 5 : i < 3);
+  byId('bug-output').textContent = output.join('\n');
+  byId('bug-status').textContent = running ? `Preview paused after six body runs. ${example.explain} This preview limit is not part of the displayed code.` : `Loop finished after ${output.length} body runs. ${example.explain}`;
+  byId('bug-status').classList.toggle('error',running);
+}
+byId('bug-case').addEventListener('change',showBugCase);
+byId('bug-run').addEventListener('click',previewBug);
+showBugCase();
+
+const questions = [
+  {prompt:'Which execution order matches our counting for and while examples?',choices:['Initialize, test, body, increment; then return to the test.','Initialize, increment, test, body; then initialize again.','Test, initialize, body; then exit.'],answer:0,explanation:'Initialization happens once. Each repetition checks the condition, runs the body, and updates the counter.'},
+  {prompt:'int i = 5; while (i < 5) { println(i); i++; } How many times does the body run?',choices:['Five times.','Zero times.','Once.'],answer:1,explanation:'The first check is 5 < 5, which is false. A while loop checks before running its body.'},
+  {prompt:'After int i = 0; while (i < 5) { i++; } what does println(i); print in the same enclosing block?',choices:['4','It is always out of scope after a while loop.','5'],answer:2,explanation:'The final increment makes i equal 5. That value fails the next check, and the variable was declared before the loop.'},
+  {prompt:'Why can the candy crane stop without a numeric incrementer?',choices:['Every while loop automatically stops after a few tries.','The body can set wonCandy to true after a win.','The while loop guesses the required number of attempts.'],answer:1,explanation:'The Boolean changes on success. Then !wonCandy is false at the next loop check.'},
+  {prompt:'Why is i unavailable after for (int i = 0; i < 5; i++) { ... }?',choices:['All loop variables are global.','For loops delete all variables in the program.','The declaration in the for header limits its scope to that loop.'],answer:2,explanation:'Scope follows where the variable is declared. Declaring i before the for loop would make it available later in that enclosing block.'},
+  {prompt:'Which statement is accurate in Processing/Java?',choices:['Both loop types can handle an unknown number of repetitions, and a for update slot may be empty.','A for loop must know the repetition count before it starts.','Only while loops can run forever.'],answer:0,explanation:'A for loop can use a Boolean condition and omit the update expression. The usual counting pattern is a convention, not a language limit.'},
+  {prompt:'int i = 0; while (i < 3) { println(i); } keeps going. Which change produces 0, 1, 2 and then stops?',choices:['Put i++ after the loop’s closing brace.','Put i++ inside the body, after println(i).','Put int i = 0 inside the body.'],answer:1,explanation:'The increment must run during each repetition. An update after the loop is never reached while i remains 0.'},
+  {prompt:'Which pairing best expresses the purpose of the repetition?',choices:['Candy crane: for exactly five tries. Fence: while the user has not won.','Both tasks require exactly the same loop syntax.','Twenty fence posts: usually for. Try until candy is won: usually while.'],answer:2,explanation:'Choose the form that communicates the task clearly. Either loop form can express the underlying repetition.'}
+];
+
+function buildQuiz() {
+  const container = byId('quiz-questions');
+  questions.forEach((q,index) => {
+    const field = document.createElement('fieldset');
+    field.className = 'question';
+    const legend = document.createElement('legend');
+    legend.textContent = `${index + 1}. ${q.prompt}`;
+    field.append(legend);
+    q.choices.forEach((choice,option) => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'radio'; input.name = `q${index}`; input.value = option;
+      const text = document.createElement('span'); text.textContent = choice;
+      label.append(input,text); field.append(label);
+      input.addEventListener('change',() => {
+        byId(`feedback-${index}`).hidden = true;
+        byId('quiz-score').textContent = 'Answer changed. Check answers to update your result.';
+      });
+    });
+    const feedback = document.createElement('p');
+    feedback.className = 'quiz-feedback'; feedback.id = `feedback-${index}`; feedback.hidden = true;
+    field.append(feedback); container.append(field);
+  });
+}
+buildQuiz();
+byId('quiz-form').addEventListener('submit',event => {
+  event.preventDefault();
+  let correct = 0, unanswered = 0;
+  questions.forEach((q,index) => {
+    const selected = document.querySelector(`input[name="q${index}"]:checked`);
+    const feedback = byId(`feedback-${index}`);
+    if (!selected) {
+      unanswered++; feedback.textContent = 'Choose an answer, then check again.'; feedback.dataset.result = 'retry';
+    } else if (Number(selected.value) === q.answer) {
+      correct++; feedback.textContent = `Correct. ${q.explanation}`; feedback.dataset.result = 'correct';
+    } else {
+      feedback.textContent = `Try again. ${q.explanation}`; feedback.dataset.result = 'retry';
+    }
+    feedback.hidden = false;
+  });
+  byId('quiz-score').textContent = `${correct} / ${questions.length} correct.${unanswered ? ` ${unanswered} unanswered.` : correct === questions.length ? ' All eight ideas checked.' : ' Review the feedback and try again.'}`;
+});
+byId('quiz-reset').addEventListener('click',() => {
+  byId('quiz-form').reset();
+  document.querySelectorAll('.quiz-feedback').forEach(node => {node.hidden = true; node.textContent = ''; delete node.dataset.result;});
+  byId('quiz-score').textContent = 'No answers checked yet.';
+});
+
+const sections = [...document.querySelectorAll('main section[id]')];
+const tocLinks = [...document.querySelectorAll('nav.toc a[href^="#"]')];
+let scrollQueued = false;
+function updateToc() {
+  let current = sections[0].id;
+  for (const section of sections) if (section.getBoundingClientRect().top <= 180) current = section.id;
+  tocLinks.forEach(link => {
+    const active = link.getAttribute('href') === `#${current}`;
+    link.classList.toggle('active',active);
+    if (active) link.setAttribute('aria-current','location'); else link.removeAttribute('aria-current');
+  });
+  scrollQueued = false;
+}
+window.addEventListener('scroll',() => {if (!scrollQueued) {scrollQueued = true; requestAnimationFrame(updateToc);}}, {passive:true});
+window.addEventListener('pagehide',stopTraceTimer);
+updateToc();
+
+</script>
+</body>
+</html>
